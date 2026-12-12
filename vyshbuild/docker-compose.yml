@@ -1,0 +1,64 @@
+x-business: &business
+  depends_on:
+    postgres:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+    interval: 3s
+    timeout: 2s
+    retries: 15
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: local_admin_dev
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  store:
+    <<: *business
+    build:
+      context: .
+      args: { SERVICE: store }
+    environment:
+      DATABASE_URL: postgres://store:store_dev@postgres:5432/store?sslmode=disable
+    volumes:
+      - artifacts:/data
+
+  submission:
+    <<: *business
+    build:
+      context: .
+      args: { SERVICE: submission }
+    environment:
+      DATABASE_URL: postgres://submission:submission_dev@postgres:5432/submission?sslmode=disable
+
+  analysis:
+    <<: *business
+    build:
+      context: .
+      args: { SERVICE: analysis }
+    environment:
+      DATABASE_URL: postgres://analysis:analysis_dev@postgres:5432/analysis?sslmode=disable
+
+  gateway:
+    build:
+      context: .
+      args: { SERVICE: gateway }
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    depends_on:
+      store: { condition: service_healthy }
+      submission: { condition: service_healthy }
+      analysis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  artifacts:
