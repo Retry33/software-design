@@ -1,0 +1,36 @@
+* {box-sizing:border-box}
+body {margin:0;color:#17233d;background:#f4f6fb;font:16px/1.5 Inter,system-ui,sans-serif}
+header {background:#132445;color:white}
+nav,main {max-width:1080px;margin:auto;padding:0 24px}
+nav,.top,.line {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav {height:72px}
+a {color:#2655b6;text-decoration:none}
+nav a {color:white}
+.brand {font-weight:750;font-size:21px}
+.brand b {font: bold 22px monospace;color:#6ce6bd;margin-right:8px}
+main {padding-bottom:64px}
+h1 {margin:44px 0 8px;letter-spacing:-.04em;font-size:clamp(28px,4vw,40px)}
+h2 {font-size:21px;margin:0;letter-spacing:-.02em}
+p {margin:0 0 20px;color:#52617c}
+section {padding:26px;margin:22px 0;background:white;border:1px solid #dfe4ef;border-radius:16px}
+form {display:flex;gap:14px;align-items:end;flex-wrap:wrap}
+#upload {margin-top:20px}
+label {flex:1;min-width:145px;font-weight:600;font-size:14px}
+label:last-of-type {flex:1.5;min-width:205px}
+input,button {border-radius:8px;padding:10px 12px;font:inherit;height:45px}
+input {border:1px solid #c9d2e3;min-width:0;background:#fafbfe;color:#17233d}
+label input {display:block;width:100%;margin-top:6px;font-weight:400}
+button {border:0;background:#2856c8;color:white;cursor:pointer;font-size:15px;font-weight:600;padding-inline:20px}
+button:hover {background:#143c9e}
+button:disabled {opacity:.55}
+.line {border-top:1px solid #e8ebf3;padding:14px 0;overflow-wrap:anywhere}
+.line:last-child {padding-bottom:0}
+.line span {flex:1;min-width:140px}
+small {display:block;color:#54617a;overflow-wrap:anywhere;margin:10px 0 18px}
+strong {font-size:13px;border-radius:6px;padding:5px 10px}
+.PASSED {color:#086449;background:#d9f9e9}
+.FAILED {color:#a12738;background:#ffe6e9}
+.PENDING {color:#84531a;background:#fff0d3}
+#notice {color:#9e3434;overflow-wrap:anywhere}
+#notice:empty {display:none}
+@media(max-width:640px){section{padding:18px}main{padding:0 14px 36px}label,#search input,button{width:100%;flex:auto}form{width:100%}.line span{flex-basis:100%}}

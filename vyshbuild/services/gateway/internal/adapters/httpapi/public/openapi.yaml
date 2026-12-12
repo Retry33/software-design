@@ -1,0 +1,187 @@
+openapi: 3.0.3
+info:
+  title: ВышBuild
+  version: 1.0.0
+  description: Проверка ZIP-архивов Go-приложений без исполнения кода. Все запросы проходят через Gateway.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/submissions:
+    post:
+      summary: Сохранить сдачу и синхронно проверить архив
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: Повторите UUID для безопасного повтора той же сдачи.
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [student_id, assignment_id, file]
+              properties:
+                student_id: {type: string, example: student-42, maxLength: 64}
+                assignment_id: {type: string, example: hw-3, maxLength: 64}
+                file: {type: string, format: binary, description: ZIP до 10 МиБ}
+      responses:
+        '201':
+          description: Получен отчет. Отрицательный результат проверки также возвращает 201.
+          headers:
+            Idempotency-Key:
+              schema: {type: string, format: uuid}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Result'}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+        '504': {$ref: '#/components/responses/Error'}
+  /api/v1/submissions/{id}:
+    get:
+      summary: Прочитать метаданные сдачи
+      parameters:
+        - {$ref: '#/components/parameters/ID'}
+      responses:
+        '200':
+          description: Зарегистрированная сдача
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Submission'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+        '504': {$ref: '#/components/responses/Error'}
+  /api/v1/submissions/{id}/report:
+    get:
+      summary: Прочитать сохранённый отчет по UUID сдачи
+      parameters:
+        - {$ref: '#/components/parameters/ID'}
+      responses:
+        '200':
+          description: Итог проверки
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Report'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+        '504': {$ref: '#/components/responses/Error'}
+  /api/v1/submissions/{id}/analyze:
+    post:
+      summary: Завершить анализ после сбоя или вернуть существующий отчет
+      parameters:
+        - {$ref: '#/components/parameters/ID'}
+      responses:
+        '200':
+          description: Сдача и отчет
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Result'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+        '504': {$ref: '#/components/responses/Error'}
+  /api/v1/assignments/{id}/reports:
+    get:
+      summary: Сводка со всеми попытками по заданию
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, example: homework}
+      responses:
+        '200':
+          description: PENDING означает отсутствие отчета. Повтор запускается вручную.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  assignment_id: {type: string}
+                  passed: {type: integer}
+                  failed: {type: integer}
+                  pending: {type: integer}
+                  items:
+                    type: array
+                    items: {$ref: '#/components/schemas/Result'}
+        '400': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+        '504': {$ref: '#/components/responses/Error'}
+  /health:
+    get:
+      summary: Проверить доступность Gateway
+      responses:
+        '200':
+          description: Процесс отвечает
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: ok}
+  /reports/{id}:
+    get:
+      summary: Открыть страницу отчёта в браузере
+      parameters:
+        - {$ref: '#/components/parameters/ID'}
+      responses:
+        '200':
+          description: Интерфейс загружает данные через API
+          content:
+            text/html:
+              schema: {type: string}
+components:
+  parameters:
+    ID:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    Error:
+      description: Ошибка запроса или сервиса. При сбое анализа после регистрации возвращается submission_id.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message]
+            properties:
+              code: {type: string, example: analysis_unavailable}
+              message: {type: string, example: Сдача сохранена. Недоступен сервис analysis}
+              submission_id: {type: string, format: uuid}
+  schemas:
+    Submission:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        assignment_id: {type: string}
+        student_id: {type: string}
+        artifact_id: {type: string, description: SHA-256 файла}
+        filename: {type: string}
+        submitted_at: {type: string, format: date-time}
+    Report:
+      type: object
+      nullable: true
+      properties:
+        submission_id: {type: string, format: uuid}
+        assignment_id: {type: string}
+        status: {type: string, enum: [PASSED, FAILED]}
+        success: {type: boolean}
+        created_at: {type: string, format: date-time}
+        checks:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              passed: {type: boolean}
+              message: {type: string}
+    Result:
+      type: object
+      properties:
+        submission: {$ref: '#/components/schemas/Submission'}
+        report: {$ref: '#/components/schemas/Report'}
+        status: {type: string, enum: [PASSED, FAILED, PENDING]}

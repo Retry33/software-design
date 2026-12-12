@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "ВышBuild",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "assignment",
+      "value": "homework"
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Загрузить проект",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student_id",
+              "value": "student-67",
+              "type": "text"
+            },
+            {
+              "key": "assignment_id",
+              "value": "{{assignment}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "tests/testdata/passed.zip"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const result = pm.response.json();",
+              "const id = result.submission?.id || result.submission_id;",
+              "if (id) pm.collectionVariables.set(\"id\", id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Получить сдачу",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/submissions/{{id}}"
+      }
+    },
+    {
+      "name": "Получить отчет",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/submissions/{{id}}/report"
+      }
+    },
+    {
+      "name": "Повторить анализ",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/submissions/{{id}}/analyze"
+      }
+    },
+    {
+      "name": "Сводка по заданию",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/assignments/{{assignment}}/reports"
+      }
+    },
+    {
+      "name": "Страница отчета",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reports/{{id}}"
+      }
+    },
+    {
+      "name": "Доступность Gateway",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    }
+  ]
+}
