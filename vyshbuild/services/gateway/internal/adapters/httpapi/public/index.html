@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ВышBuild</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head><body>
+<header><nav><a class="brand" href="/"><b>&gt;_</b> ВышBuild</a><a href="/openapi.yaml">OpenAPI ↗</a></nav></header>
+<main>
+<h1>Проверка проектов на Go</h1>
+<p>Загрузите ZIP-архив с исполняемым Go-модулем. Сервис проверит структуру и синтаксис без запуска кода.</p>
+<section><h2>Сдать работу</h2>
+<form id="upload">
+<label>Студент<input name="student_id" placeholder="student-67" required maxlength="64"></label>
+<label>Задание<input name="assignment_id" placeholder="homework" required maxlength="64"></label>
+<label>ZIP до 10 МиБ<input type="file" name="file" accept=".zip" required></label>
+<button>Проверить</button>
+</form></section>
+<p id="notice" role="status"></p>
+<section id="report" hidden></section>
+<section><div class="top"><h2>Сводка по заданию</h2>
+<form id="search"><input aria-label="Задание" name="assignment" placeholder="homework" required maxlength="64"><button>Показать</button></form></div>
+<div id="summary"></div></section>
+</main></body></html>
